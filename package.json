@@ -5,9 +5,9 @@
 		"react-dom": "^19.2.4"
 	},
 	"devDependencies": {
-		"@evenrealities/even_hub_sdk": "^0.0.11",
-		"@evenrealities/evenhub-cli": "^0.1.12",
-		"@evenrealities/evenhub-simulator": "^0.7.2",
+		"@evenrealities/even_hub_sdk": "0.0.16",
+		"@evenrealities/evenhub-cli": "0.2.0",
+		"@evenrealities/evenhub-simulator": "0.9.5",
 		"@types/react": "^19.2.14",
 		"@types/react-dom": "^19.2.3",
 		"@vitejs/plugin-react": "^4.3.4",
@@ -20,7 +20,7 @@
 		"build": "tsc && vite build",
 		"dev": "vite --host 0.0.0.0 --port 5173",
 		"emulator": "npx evenhub-simulator http://localhost:5173/",
-		"pack": "npm run build && evenhub pack app.json dist -o the-void.ehpk",
+		"pack": "npm run build && evenhub pack app.json dist -o the-void.ehpk --sdk-ver 0.0.16",
 		"qr": "node ../../scripts/qr.mjs"
 	},
 	"type": "module"
