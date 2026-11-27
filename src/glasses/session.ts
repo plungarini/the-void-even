@@ -45,6 +45,8 @@ function instantiateLayout(
 				}),
 		),
 		imageObject: layout.imageObject,
+		// Always forwarded: a rebuild without menuObject would clear the menu.
+		menuObject: layout.menu,
 	};
 }
 

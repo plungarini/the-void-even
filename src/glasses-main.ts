@@ -80,6 +80,10 @@ async function main(): Promise<void> {
 
   // ── Run ───────────────────────────────────────────────────────────────────
 
+  // First launch: start the count immediately instead of showing '--'.
+  // Done after the save subscription so the timestamp is persisted.
+  if (!appStore.getState().tapTimestamp) appStore.tap();
+
   startTick();
   console.log('[GlassesMain] triggering first render');
   scheduleRender();

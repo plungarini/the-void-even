@@ -12,6 +12,9 @@ The Void fetches the latest global crude death rate and world population from th
 
 - **Live global death counter** — updates every second based on real World Bank statistics (cached 24 h; falls back gracefully to a hardcoded 2024 rate).
 - **One-tap reset** — tap anywhere on the glasses to start the count anew.
+- **Context-menu reset** — the glasses menu (tap, then long press) also offers "Reset count". The menu is re-declared on every page rebuild so it never disappears.
+- **Starts immediately** — the count begins on first launch; no setup tap needed.
+- **Depth and brightness** — explicit `zOrderIndex` stacking and dimmed chrome text so the counter dominates (SDK 0.0.16).
 - **Persistent state** — your last tap timestamp survives app restarts via bridge local storage.
 - **High-fidelity HUD** — pixel-accurate layout using `@evenrealities/pretext` and canvas-rendered image containers for jitter-free numbers.
 - **Dual-layer architecture** — React web UI and a pure-TypeScript glasses layer share a single in-memory store; the HUD talks directly to the Even SDK.
