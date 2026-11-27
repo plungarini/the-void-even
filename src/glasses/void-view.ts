@@ -59,6 +59,7 @@ const LAYOUT: HudLayoutDescriptor = {
 			borderWidth: 0,
 			paddingLength: 0,
 			isEventCapture: 1,
+			zOrderIndex: 0,
 		},
 		// Header: full-width top bar.
 		{
@@ -69,6 +70,8 @@ const LAYOUT: HudLayoutDescriptor = {
 			width: HUD_WIDTH - 24,
 			height: 40,
 			paddingLength: 4,
+			zOrderIndex: 2,
+			textColor: 2, // dim chrome so the counter dominates
 		},
 		// Body: only "souls entered the void" rendered as text. Both numbers
 		// are image containers so they are truly pixel-centred and never jitter.
@@ -84,6 +87,8 @@ const LAYOUT: HudLayoutDescriptor = {
 			borderColor: 13,
 			borderRadius: HUD_BORDER_RADIUS,
 			isEventCapture: 0,
+			zOrderIndex: 1,
+			textColor: 3,
 		},
 	],
 	// Placeholder containers — pixel data pushed after page creation by hud-images.ts.
@@ -95,6 +100,7 @@ const LAYOUT: HudLayoutDescriptor = {
 			yPosition: DEATHS_IMG_Y,
 			width: DEATHS_IMG_W,
 			height: DEATHS_IMG_H,
+			zOrderIndex: 3,
 		}),
 		new ImageContainerProperty({
 			containerID: ELAPSED_IMG_ID,
@@ -103,6 +109,7 @@ const LAYOUT: HudLayoutDescriptor = {
 			yPosition: ELAPSED_IMG_Y,
 			width: ELAPSED_IMG_W,
 			height: ELAPSED_IMG_H,
+			zOrderIndex: 4,
 		}),
 	],
 };

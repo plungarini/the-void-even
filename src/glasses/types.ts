@@ -16,6 +16,10 @@ export interface HudTextDescriptor {
 	borderRadius?: number;
 	borderColor?: number;
 	isEventCapture?: number;
+	/** Stacking order; all containers on a page must set it, values unique. */
+	zOrderIndex: number;
+	/** Text brightness 0-4 (omit = device default 4). */
+	textColor?: number;
 }
 
 export interface HudLayoutDescriptor {
