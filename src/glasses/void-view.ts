@@ -6,7 +6,10 @@
 
 import {
 	ImageContainerProperty,
+	MenuContainerProperty,
+	MenuItemProperty,
 	OsEventTypeList,
+	type EvenAppBridge,
 	type EvenHubEvent,
 } from '@evenrealities/even_hub_sdk';
 import { appStore } from '../app/store';
@@ -42,10 +45,13 @@ const DEATHS_IMG_X = (HUD_WIDTH - DEATHS_IMG_W) / 2; // 144
 const ELAPSED_IMG_Y = BODY_INNER_TOP + 6 * 26; // 209
 const ELAPSED_IMG_X = (HUD_WIDTH - ELAPSED_IMG_W) / 2; // 144
 
+const MENU_RESET = 1;
+const MENU_CLOSE = 2;
+
 // ── Layout ────────────────────────────────────────────────────────────────────
 
 const LAYOUT: HudLayoutDescriptor = {
-	key: 'void.v9', // BUMP: Layout restoration
+	key: 'void.v10',
 	textDescriptors: [
 		// Ghost event container: full-screen, sole isEventCapture:1.
 		// Full width required for scroll events. No border/padding → invisible.
@@ -59,6 +65,7 @@ const LAYOUT: HudLayoutDescriptor = {
 			borderWidth: 0,
 			paddingLength: 0,
 			isEventCapture: 1,
+			zOrderIndex: 0,
 		},
 		// Header: full-width top bar.
 		{
@@ -69,6 +76,8 @@ const LAYOUT: HudLayoutDescriptor = {
 			width: HUD_WIDTH - 24,
 			height: 40,
 			paddingLength: 4,
+			zOrderIndex: 2,
+			textColor: 2, // dim chrome so the counter dominates
 		},
 		// Body: only "souls entered the void" rendered as text. Both numbers
 		// are image containers so they are truly pixel-centred and never jitter.
@@ -84,6 +93,8 @@ const LAYOUT: HudLayoutDescriptor = {
 			borderColor: 13,
 			borderRadius: HUD_BORDER_RADIUS,
 			isEventCapture: 0,
+			zOrderIndex: 1,
+			textColor: 3,
 		},
 	],
 	// Placeholder containers — pixel data pushed after page creation by hud-images.ts.
@@ -95,6 +106,7 @@ const LAYOUT: HudLayoutDescriptor = {
 			yPosition: DEATHS_IMG_Y,
 			width: DEATHS_IMG_W,
 			height: DEATHS_IMG_H,
+			zOrderIndex: 3,
 		}),
 		new ImageContainerProperty({
 			containerID: ELAPSED_IMG_ID,
@@ -103,8 +115,17 @@ const LAYOUT: HudLayoutDescriptor = {
 			yPosition: ELAPSED_IMG_Y,
 			width: ELAPSED_IMG_W,
 			height: ELAPSED_IMG_H,
+			zOrderIndex: 4,
 		}),
 	],
+	// Fire-and-forget action; the on-screen tap still resets too.
+	menu: new MenuContainerProperty({
+		menuItems: [
+			new MenuItemProperty({ itemName: 'Reset count', itemID: MENU_RESET }),
+			// The OS does not add a close row on device, so the app provides one.
+			new MenuItemProperty({ itemName: 'Close', itemID: MENU_CLOSE }),
+		],
+	}),
 };
 
 // ── Inner pixel widths ────────────────────────────────────────────────────────
@@ -120,9 +141,9 @@ function formatHeaderTime(now: Date): string {
 // ── View ──────────────────────────────────────────────────────────────────────
 
 class VoidView {
-	private bridge: any | null = null;
+	private bridge: EvenAppBridge | null = null;
 
-	attachBridge(bridge: any): void {
+	attachBridge(bridge: EvenAppBridge): void {
 		this.bridge = bridge;
 	}
 
@@ -152,6 +173,19 @@ class VoidView {
 	}
 
 	handleEvent(event: EvenHubEvent): void {
+		// Menu selections carry no textEvent/sysEvent type, so handle them first or
+		// they would fall through to the tap-to-reset branch below.
+		const menuItemID = event.menuItemClickEvent?.itemID;
+		if (menuItemID !== undefined) {
+			if (menuItemID === MENU_RESET) {
+				appStore.tap();
+				scheduleRender();
+			} else if (menuItemID === MENU_CLOSE) {
+				void this.exitApp();
+			}
+			return;
+		}
+
 		const type = event.textEvent?.eventType ?? event.sysEvent?.eventType;
 
 		// DOUBLE_CLICK wins — prevents the phantom CLICK after a double-tap
